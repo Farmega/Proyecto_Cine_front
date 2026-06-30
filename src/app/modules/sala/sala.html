@@ -1,0 +1,146 @@
+<div class="container">
+  @if (mostrandoButacas()) {
+    <!-- Vista de butacas de la sala -->
+    <div class="header">
+      <div>
+        <button class="btn btn-secondary" (click)="cerrarButacas()">← Volver a Salas</button>
+        <h1 class="title">Butacas - Sala {{ salaSeleccionada()?.nro_sala }}</h1>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2 class="section-title">Mapa de Butacas</h2>
+      <div class="screen-indicator">Pantalla</div>
+      <div class="screen-line"></div>
+
+      <div class="butaca-map">
+        @for (fila of obtenerFilas(); track fila.letra) {
+          <div class="fila">
+            <span class="fila-letra">{{ fila.letra }}</span>
+            <div class="asientos">
+              @for (butaca of fila.butacas; track butaca.id_butaca) {
+                <div class="asiento-wrapper">
+                  <button
+                    class="asiento"
+                    [class.tipo-estandar]="obtenerIdTipoButaca(butaca) === 1"
+                    [class.tipo-premier]="obtenerIdTipoButaca(butaca) === 2"
+                    [class.tipo-dbox]="obtenerIdTipoButaca(butaca) === 3"
+                    [class.editando]="butacaEditando()?.id_butaca === butaca.id_butaca"
+                    (click)="editarTipoButaca(butaca)"
+                    title="{{ butaca.nro_butaca }}: {{ obtenerNombreTipoAsiento(butaca) }}"
+                  >
+                    {{ butaca.nro_butaca }}
+                  </button>
+                  @if (butacaEditando()?.id_butaca === butaca.id_butaca) {
+                    <div class="tipo-selector">
+                      @for (t of tiposAsiento(); track t.id_tipo_asiento) {
+                        <button
+                          class="tipo-opt"
+                          [class.active]="(butaca.id_tipo_asiento ?? butaca.tipos?.[0]?.id_tipo_asiento ?? butaca.butaca_tipo?.[0]?.id_tipo_asiento) === t.id_tipo_asiento"
+                          (click)="cambiarTipoAsiento(butaca, t.id_tipo_asiento!)"
+                        >
+                          {{ t.tipo_asiento }}
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="leyenda">
+        <span class="leyenda-item"><span class="box sin-tipo"></span> Sin tipo</span>
+        <span class="leyenda-item"><span class="box estandar"></span> Estándar</span>
+        <span class="leyenda-item"><span class="box premier"></span> Premier</span>
+        <span class="leyenda-item"><span class="box dbox"></span> D-BOX</span>
+      </div>
+    </section>
+  } @else {
+    <!-- Gestión de Salas -->
+    <div class="header">
+      <h1 class="title">Gestión de Salas</h1>
+      @if (!mostrarForm()) {
+        <button class="btn btn-primary" (click)="abrirFormulario()">+ Nueva Sala</button>
+      }
+    </div>
+
+    @if (mostrarForm()) {
+      <section class="card">
+        <h2 class="section-title">{{ editando() ? 'Editar' : 'Nueva' }} Sala</h2>
+        <form [formGroup]="salaForm" (ngSubmit)="guardar()">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="capacidad">Capacidad (número de asientos)</label>
+              <input id="capacidad" type="number" formControlName="nro_capacidad" min="1" placeholder="Ej: 50" />
+            </div>
+          </div>
+
+          <div class="form-field" style="margin-bottom:1rem">
+            <label>Formatos de Pantalla</label>
+            <div class="formatos-group">
+              @for (fmt of formatosDisponibles(); track fmt.id_formato_pantalla) {
+                <label class="formato-chip" [class.seleccionado]="formatosSeleccionados().has(fmt.id_formato_pantalla!)">
+                  <input
+                    type="checkbox"
+                    [checked]="formatosSeleccionados().has(fmt.id_formato_pantalla!)"
+                    (change)="toggleFormato(fmt.id_formato_pantalla!)"
+                    class="formato-checkbox"
+                  />
+                  {{ fmt.tipo_formato }}
+                </label>
+              }
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="salaForm.invalid">
+              {{ editando() ? 'Actualizar' : 'Crear' }}
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <section class="card">
+      <h2 class="section-title">Salas Registradas</h2>
+      @if (salas().length === 0) {
+        <p class="empty-msg">No hay salas registradas.</p>
+      } @else {
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>N° Sala</th>
+                <th>Capacidad</th>
+                <th>Formatos</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (sala of salas(); track sala.nro_sala) {
+                <tr>
+                  <td>{{ sala.nro_sala }}</td>
+                  <td>{{ sala.nro_capacidad }} asientos</td>
+                  <td>{{ obtenerNombresFormatos(sala) }}</td>
+                  <td class="actions-cell">
+                    <button class="btn btn-sm btn-outline" (click)="verButacas(sala)">Butacas</button>
+                    <button class="btn btn-sm btn-secondary" (click)="abrirFormulario(sala)">Editar</button>
+                    <button class="btn btn-sm btn-danger" (click)="eliminarSala(sala.nro_sala!)">Eliminar</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    @if (generando()) {
+      <p class="empty-msg">Generando butacas...</p>
+    }
+  }
+</div>

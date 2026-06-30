@@ -1,0 +1,120 @@
+<div class="container">
+  @if (cargando()) {
+    <p class="empty-msg">Cargando información de la función...</p>
+  } @else if (compraExitosa()) {
+    <section class="card success-card">
+      <div class="success-icon"><span class="material-icons" style="font-size:3rem;color:#16a34a">check_circle</span></div>
+      <h2 class="success-title">¡Compra Exitosa!</h2>
+      <p>Tu boleto ha sido reservado correctamente.</p>
+      <a routerLink="/cartelera" class="btn btn-primary">Volver a la Cartelera</a>
+    </section>
+  } @else {
+    <!-- Encabezado de función -->
+    <section class="card function-header">
+      <a routerLink="/cartelera" class="back-link">← Volver a Cartelera</a>
+      <h1 class="title">{{ pelicula()?.nombre_pelicula ?? 'Función' }}</h1>
+      <div class="funcion-detalles">
+        <span class="detalle"><span class="material-icons" style="font-size:inherit">calendar_today</span> {{ funcion()?.fecha_funcion }}</span>
+        <span class="detalle"><span class="material-icons" style="font-size:inherit">access_time</span> {{ funcion()?.hora_funcion?.slice(0, 5) }}</span>
+        <span class="detalle"><span class="material-icons" style="font-size:inherit">theaters</span> Sala {{ funcion()?.nro_sala }}</span>
+        @if (formato()) {
+          <span class="detalle"><span class="material-icons" style="font-size:inherit">movie</span> {{ formato()!.tipo_formato }}</span>
+        }
+      </div>
+    </section>
+
+    <!-- Mapa de butacas -->
+    <section class="card seat-map-card">
+      <h2 class="section-title">Selecciona tu butaca</h2>
+
+      <div class="screen-indicator">Pantalla</div>
+      <div class="screen-line"></div>
+
+      <div class="seat-map">
+        @for (fila of obtenerFilas(); track fila.letra) {
+          <div class="fila">
+            <span class="fila-letra">{{ fila.letra }}</span>
+            <div class="asientos">
+              @for (butaca of fila.butacas; track butaca.id_butaca) {
+                @let idTipo = butaca.id_tipo_asiento ?? butaca.tipos?.[0]?.id_tipo_asiento;
+                <button
+                  class="asiento"
+                  [class.ocupado]="estaOcupada(butaca)"
+                  [class.seleccionado]="butacasSeleccionadas().has(butaca.id_butaca!) && !estaOcupada(butaca)"
+                  [class.tipo-estandar]="!estaOcupada(butaca) && idTipo === 1"
+                  [class.tipo-premier]="!estaOcupada(butaca) && idTipo === 2"
+                  [class.tipo-dbox]="!estaOcupada(butaca) && idTipo === 3"
+                  [class.sin-tipo]="!estaOcupada(butaca) && idTipo == null"
+                  [disabled]="estaOcupada(butaca) || comprando()"
+                  (click)="toggleButaca(butaca)"
+                  title="{{ butaca.nro_butaca }} - {{ obtenerNombreTipoAsiento(idTipo) }}"
+                >
+                  {{ butaca.nro_butaca }}
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="leyenda">
+        <span class="leyenda-item"><span class="box estandar"></span> Estándar</span>
+        <span class="leyenda-item"><span class="box premier"></span> Premier</span>
+        <span class="leyenda-item"><span class="box dbox"></span> D-BOX</span>
+        <span class="leyenda-item"><span class="box ocupado"></span> Ocupado</span>
+        <span class="leyenda-item"><span class="box seleccionado"></span> Seleccionado</span>
+      </div>
+    </section>
+
+    <!-- Resumen de compra -->
+    <section class="card summary-card">
+      <h2 class="section-title">Resumen de Compra</h2>
+
+      @if (butacasSeleccionadas().size > 0) {
+        <!-- Seleccionar usuario -->
+        <div class="form-field" style="margin-bottom:1rem">
+          <label for="usuario">Usuario</label>
+          <select id="usuario" (change)="seleccionarUsuario($event)">
+            <option value="">Seleccionar usuario...</option>
+            @for (u of usuarios(); track u.id_user) {
+              <option [value]="u.id_user">{{ u.nombre_user }} ({{ u.correo_user }})</option>
+            }
+          </select>
+        </div>
+
+        <div class="resumen-grid">
+          <div class="resumen-item">
+            <span class="label">Butacas seleccionadas</span>
+            <span class="value">{{ butacasSeleccionadasList().length }}</span>
+          </div>
+          <div class="resumen-item">
+            <span class="label">Asientos</span>
+            <span class="value">{{ butacasSeleccionadasList().map(b => b.nro_butaca).join(', ') }}</span>
+          </div>
+          <div class="resumen-item">
+            <span class="label">Formato</span>
+            <span class="value">{{ formato()?.tipo_formato ?? '-' }}</span>
+          </div>
+          <div class="resumen-item">
+            <span class="label">Precio por boleto</span>
+            <span class="value">${{ precioBase() }} + tipo</span>
+          </div>
+          <div class="resumen-item total">
+            <span class="label">Total</span>
+            <span class="value">${{ precioTotal() }}</span>
+          </div>
+        </div>
+
+        <button
+          class="btn btn-primary btn-block"
+          (click)="comprarBoletos()"
+          [disabled]="comprando() || !usuarioSeleccionado()"
+        >
+          {{ comprando() ? 'Procesando...' : 'Comprar ' + butacasSeleccionadas().size + ' Boletos' }}
+        </button>
+      } @else {
+        <p class="empty-msg small">Selecciona una o más butacas disponibles para comprar.</p>
+      }
+    </section>
+  }
+</div>

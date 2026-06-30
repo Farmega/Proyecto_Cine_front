@@ -1,0 +1,65 @@
+<div class="container">
+  <h1 class="title">Cartelera</h1>
+
+  @if (cargando()) {
+    <p class="empty-msg">Cargando cartelera...</p>
+  } @else if (peliculasConFunciones().length === 0) {
+    <p class="empty-msg">No hay películas con funciones disponibles.</p>
+  } @else {
+    <div class="cartelera-grid">
+      @for (item of peliculasConFunciones(); track item.pelicula.id_pelicula) {
+        <div class="pelicula-card">
+          <!-- Poster -->
+          @if (item.pelicula.url_imagen) {
+            <img [src]="item.pelicula.url_imagen" alt="{{ item.pelicula.nombre_pelicula }}" class="pelicula-poster" />
+          } @else {
+            <div class="poster-placeholder">
+              <span class="poster-icon">🎥</span>
+            </div>
+          }
+
+          <div class="pelicula-info">
+            <h2 class="pelicula-nombre">{{ item.pelicula.nombre_pelicula }}</h2>
+            <p class="pelicula-meta">
+              {{ item.pelicula.duracion?.slice(0, 5) }} · Dir. {{ item.pelicula.director_pelicula }}
+              @if (item.pelicula.clasificacion) {
+                · <span class="clasificacion-badge">{{ item.pelicula.clasificacion.tipo_clasificacion }}</span>
+              }
+            </p>
+            @if (item.pelicula.generos && item.pelicula.generos.length > 0) {
+              <div class="pelicula-generos">
+                @for (g of item.pelicula.generos; track g.id_genero) {
+                  <span class="genero-tag">{{ g.genero.tipo_genero }}</span>
+                }
+              </div>
+            }
+            @if (item.pelicula.sinopsis) {
+              <p class="pelicula-sinopsis">{{ item.pelicula.sinopsis }}</p>
+            }
+          </div>
+
+          @if (item.grupos.length > 0) {
+            <div class="funciones-section">
+              <h3 class="funciones-title">Funciones</h3>
+              @for (grupo of item.grupos; track grupo.fecha) {
+                <div class="grupo-dia">
+                  <span class="dia-label">{{ formatearFecha(grupo.fecha) }}</span>
+                  <div class="horarios">
+                    @for (func of grupo.funciones; track func.id_funcion) {
+                      <a [routerLink]="['/funcion', func.id_funcion, 'comprar']" class="horario-btn">
+                        <span class="hora">{{ func.hora_funcion?.slice(0, 5) }}</span>
+                        <span class="sala-formato">
+                          {{ obtenerNombreSala(func.nro_sala) }}
+                        </span>
+                      </a>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

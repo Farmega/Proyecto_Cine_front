@@ -1,0 +1,114 @@
+<div class="container">
+  <div class="header">
+    <h1 class="title">Gestión de Películas</h1>
+    <button class="btn btn-primary" (click)="abrirFormulario()">+ Nueva Película</button>
+  </div>
+
+  @if (mostrarForm()) {
+    <section class="card">
+      <h2 class="section-title">{{ editando() ? 'Editar' : 'Nueva' }} Película</h2>
+      <form [formGroup]="peliculaForm" (ngSubmit)="guardar()" class="form">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" type="text" formControlName="nombre_pelicula" placeholder="Nombre de la película" />
+          </div>
+          <div class="form-field">
+            <label for="director">Director</label>
+            <input id="director" type="text" formControlName="director_pelicula" placeholder="Director" />
+          </div>
+          <div class="form-field">
+            <label for="duracion">Duración</label>
+            <input id="duracion" type="text" formControlName="duracion" placeholder="Ej: 01:59:00 (HH:MM:SS)" />
+          </div>
+          <div class="form-field">
+            <label for="imagen">URL de la imagen</label>
+            <input id="imagen" type="text" formControlName="url_imagen" placeholder="https://ejemplo.com/poster.jpg" />
+            @if (peliculaForm.get('url_imagen')?.value) {
+              <div class="imagen-preview">
+                <img [src]="peliculaForm.get('url_imagen')?.value" alt="Vista previa" (error)="onErrorImagen($event)" />
+              </div>
+            }
+          </div>
+          <div class="form-field">
+            <label for="clasificacion">Clasificación</label>
+            <select id="clasificacion" formControlName="id_clasificacion">
+              <option [ngValue]="null">Seleccionar clasificación...</option>
+              @for (c of clasificaciones(); track c.id_clasificacion) {
+                <option [ngValue]="c.id_clasificacion">{{ c.tipo_clasificacion }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-field form-field--full">
+            <label for="sinopsis">Sinopsis</label>
+            <textarea id="sinopsis" formControlName="sinopsis" rows="3" placeholder="Sinopsis de la película"></textarea>
+          </div>
+          <div class="form-field form-field--full">
+            <label for="reparto">Reparto</label>
+            <textarea id="reparto" formControlName="reparto" rows="2" placeholder="Reparto principal"></textarea>
+          </div>
+
+          <!-- Géneros -->
+          <div class="form-field form-field--full">
+            <label>Géneros</label>
+            <div class="generos-checkbox-group">
+              @for (g of todosGeneros(); track g.id_genero) {
+                <label class="genero-chip" [class.seleccionado]="generoEstaSeleccionado(g.id_genero!)">
+                  <input
+                    type="checkbox"
+                    [checked]="generoEstaSeleccionado(g.id_genero!)"
+                    (change)="toggleGenero(g.id_genero!)"
+                    class="genero-checkbox"
+                  />
+                  {{ g.tipo_genero }}
+                </label>
+              }
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="peliculaForm.invalid">
+            {{ editando() ? 'Actualizar' : 'Crear' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="card">
+    <h2 class="section-title">Películas Registradas</h2>
+    @if (peliculas().length === 0) {
+      <p class="empty-msg">No hay películas registradas.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Director</th>
+              <th>Duración</th>
+              <th>Géneros</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of peliculas(); track p.id_pelicula) {
+              <tr>
+                <td>{{ p.nombre_pelicula }}</td>
+                <td>{{ p.director_pelicula }}</td>
+                <td>{{ p.duracion?.slice(0, 5) }}</td>
+                <td>{{ obtenerNombresGeneros(p) }}</td>
+                <td class="actions-cell">
+                  <a [routerLink]="['/peliculas', p.id_pelicula, 'funciones']" class="btn btn-sm btn-outline">Funciones</a>
+                  <button class="btn btn-sm btn-secondary" (click)="abrirFormulario(p)">Editar</button>
+                  <button class="btn btn-sm btn-danger" (click)="eliminarPelicula(p.id_pelicula!)">Eliminar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

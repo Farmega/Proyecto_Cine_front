@@ -1,0 +1,88 @@
+<div class="container">
+  <div class="header">
+    <h1 class="title">Gestión de Usuarios</h1>
+    @if (!editando()) {
+      <button class="btn btn-primary" (click)="abrirFormulario()">+ Nuevo Usuario</button>
+    }
+  </div>
+
+  <!-- Formulario -->
+  @if (mostrarForm()) {
+    <section class="card form-card">
+      <h2 class="section-title">{{ editando() ? 'Editar' : 'Nuevo' }} Usuario</h2>
+      <form [formGroup]="usuarioForm" (ngSubmit)="guardar()" class="user-form">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" type="text" formControlName="nombre_user" placeholder="Nombre completo" />
+          </div>
+          <div class="form-field">
+            <label for="correo">Correo electrónico</label>
+            <input id="correo" type="email" formControlName="correo_user" placeholder="correo@ejemplo.com" />
+          </div>
+          <div class="form-field">
+            <label for="fecha">Fecha de nacimiento</label>
+            <input id="fecha" type="date" formControlName="fecha_nacimiento_user" />
+          </div>
+          <div class="form-field">
+            <label for="telefono">Teléfono</label>
+            <input id="telefono" type="tel" formControlName="nro_telefonico_user" placeholder="78068100" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="usuarioForm.invalid">
+            {{ editando() ? 'Actualizar' : 'Crear' }}
+          </button>
+          @if (editando()) {
+            <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+          }
+        </div>
+      </form>
+    </section>
+  }
+
+  <!-- Lista de usuarios -->
+  <section class="card list-card">
+    <h2 class="section-title">Usuarios Registrados</h2>
+
+    @if (usuarios().length === 0) {
+      <p class="empty-msg">No hay usuarios registrados.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table class="user-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Correo</th>
+              <th>Fecha de Nacimiento</th>
+              <th>Teléfono</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of usuarios(); track user.id_user) {
+              <tr>
+                <td>{{ user.id_user }}</td>
+                <td>{{ user.nombre_user }}</td>
+                <td>{{ user.correo_user }}</td>
+                <td>{{ formatearFecha(user.fecha_nacimiento_user) }}</td>
+                <td>{{ user.nro_telefonico_user }}</td>
+                <td class="actions-cell">
+                  <button class="btn btn-sm btn-secondary" (click)="abrirFormulario(user)">Editar</button>
+                  <button class="btn btn-sm btn-danger" (click)="eliminarUsuario(user.id_user)">Eliminar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
+
+
+
+
+
+

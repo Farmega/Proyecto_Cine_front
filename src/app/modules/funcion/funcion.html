@@ -1,0 +1,95 @@
+<div class="container">
+  <div class="header">
+    <div>
+      <a routerLink="/peliculas" class="back-link">← Volver a Películas</a>
+      <h1 class="title">
+        Funciones: {{ pelicula()?.nombre_pelicula ?? 'Cargando...' }}
+      </h1>
+    </div>
+    <button class="btn btn-primary" (click)="abrirFormulario()">+ Nueva Función</button>
+  </div>
+
+  @if (mostrarForm()) {
+    <section class="card">
+      <h2 class="section-title">{{ editando() ? 'Editar' : 'Nueva' }} Función</h2>
+      <form [formGroup]="funcionForm" (ngSubmit)="guardar()" class="form">
+        <div class="form-grid form-grid--3">
+          <div class="form-field">
+            <label for="fecha">Fecha</label>
+            <input id="fecha" type="date" formControlName="fecha_funcion" />
+          </div>
+          <div class="form-field">
+            <label for="hora">Hora</label>
+            <input id="hora" type="time" formControlName="hora_funcion" />
+          </div>
+          <div class="form-field">
+            <label for="sala">Sala</label>
+            <select id="sala" formControlName="nro_sala">
+              <option [ngValue]="null">Seleccionar sala...</option>
+              @for (sala of salas(); track sala.nro_sala) {
+                <option [ngValue]="sala.nro_sala">
+                  Sala {{ sala.nro_sala }} (Cap. {{ sala.nro_capacidad }})
+                </option>
+              }
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="formato">Formato de Pantalla</label>
+            <select id="formato" formControlName="id_formato_pantalla">
+              <option [ngValue]="null">Seleccionar formato...</option>
+              @for (fmt of formatosFiltrados(); track fmt.id_formato_pantalla) {
+                <option [ngValue]="fmt.id_formato_pantalla">
+                  {{ fmt.tipo_formato }}
+                  @if (fmt.precio_formato != null) {
+                    ( ${{ fmt.precio_formato }} )
+                  }
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="funcionForm.invalid">
+            {{ editando() ? 'Actualizar' : 'Crear' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="card">
+    <h2 class="section-title">Funciones Registradas</h2>
+    @if (funciones().length === 0) {
+      <p class="empty-msg">No hay funciones para esta película.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Hora</th>
+              <th>Sala</th>
+              <th>Formato</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of funciones(); track f.id_funcion) {
+              <tr>
+                <td>{{ f.fecha_funcion }}</td>
+                <td>{{ f.hora_funcion?.slice(0, 5) }}</td>
+                <td>{{ obtenerNombreSala(f.nro_sala) }}</td>
+                <td>{{ obtenerNombreFormato(f.id_formato_pantalla) }}</td>
+                <td class="actions-cell">
+                  <button class="btn btn-sm btn-secondary" (click)="abrirFormulario(f)">Editar</button>
+                  <button class="btn btn-sm btn-danger" (click)="eliminarFuncion(f.id_funcion!)">Eliminar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

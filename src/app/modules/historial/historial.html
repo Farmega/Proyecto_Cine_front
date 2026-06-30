@@ -1,0 +1,62 @@
+<div class="container">
+  <div class="header">
+    <h1 class="title">Historial de Boletos</h1>
+  </div>
+
+  <!-- Filtro por fecha -->
+  <section class="card">
+    <div class="filtro-row">
+      <label for="fechaFiltro">Filtrar por fecha:</label>
+      <input
+        id="fechaFiltro"
+        type="date"
+        [value]="fechaFiltro()"
+        (change)="aplicarFiltro(($any($event.target).value))"
+        class="filtro-input"
+      />
+      @if (fechaFiltro()) {
+        <button class="btn btn-sm btn-secondary" (click)="limpiarFiltro()">Limpiar filtro</button>
+      }
+    </div>
+  </section>
+
+  <!-- Lista de boletos -->
+  <section class="card">
+    @if (cargando()) {
+      <p class="empty-msg">Cargando boletos...</p>
+    } @else if (boletos().length === 0) {
+      <p class="empty-msg">No hay boletos registrados{{ fechaFiltro() ? ' para esta fecha' : '' }}.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Película</th>
+              <th>Fecha</th>
+              <th>Hora</th>
+              <th>Sala</th>
+              <th>Butaca</th>
+              <th>Usuario</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (b of boletos(); track b.id_boleto) {
+              <tr>
+                <td>{{ b.id_boleto }}</td>
+                <td>{{ b.funcion?.pelicula?.nombre_pelicula ?? '-' }}</td>
+                <td>{{ formatearFecha(b.fecha_compra) }}</td>
+                <td>{{ formatearHora(b.funcion?.hora_funcion) }}</td>
+                <td>{{ b.sala ? 'Sala ' + b.sala.nro_sala : '-' }}</td>
+                <td>{{ b.butaca?.nro_butaca ?? '-' }}</td>
+                <td>{{ b.usuario?.nombre_user ?? '-' }}</td>
+                <td><strong>${{ b.precio_total }}</strong></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
